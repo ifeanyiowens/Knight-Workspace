@@ -637,7 +637,7 @@ button.reel-play{cursor:pointer;background:rgba(11,11,13,.35)}
       <div class="reel reveal" id="reel">
         <img class="reel-thumb" src="assets/showreel-thumbnail.jpg" alt="Showreel thumbnail. Watch the stories move.">
         <div class="waves" aria-hidden="true"></div>
-        <video class="reel-video" id="reelVideo" src="assets/videos/showreel.mp4" playsinline preload="metadata" loop></video>
+        <video class="reel-video" id="reelVideo" src="assets/videos/showreel.mp4" playsinline preload="metadata" loop controlslist="nodownload noremoteplayback" disablepictureinpicture oncontextmenu="return false"></video>
         <span class="mono corner tl">Showreel</span>
         <span class="mono corner tr">Movies / Ads / Explainers</span>
         <span class="mono corner bl">Sample work</span>
@@ -716,10 +716,9 @@ button.reel-play{cursor:pointer;background:rgba(11,11,13,.35)}
       <div><span class="mono">Sample video</span><h3 id="lbTitle">Sample</h3></div>
       <button class="lb-close" id="lbClose" aria-label="Close video">&times;</button>
     </div>
-    <div class="lightbox-frame"><video id="lbVideo" controls playsinline preload="metadata"></video></div>
+    <div class="lightbox-frame"><video id="lbVideo" controls playsinline preload="metadata" controlslist="nodownload noremoteplayback" disablepictureinpicture oncontextmenu="return false"></video></div>
     <div class="lightbox-foot">
       <p>Playing here on the page, from the site video files.</p>
-      <a class="lb-open" id="lbOpen" href="#" target="_blank" rel="noopener">Open video &#8599;</a>
     </div>
   </div>
 </div>
@@ -770,12 +769,11 @@ button.reel-play{cursor:pointer;background:rgba(11,11,13,.35)}
 
   // cards play in-page in a lightbox, no new tab needed
   var lb=document.getElementById("lightbox"),lbVideo=document.getElementById("lbVideo"),
-      lbTitle=document.getElementById("lbTitle"),lbOpen=document.getElementById("lbOpen"),lbClose=document.getElementById("lbClose");
+      lbTitle=document.getElementById("lbTitle"),lbClose=document.getElementById("lbClose");
   function openVideo(card){
     var href=card.getAttribute("href")||"";
     var titleEl=card.querySelector("h4");
     lbTitle.textContent=titleEl?titleEl.textContent:"Sample video";
-    lbOpen.href=href;
     var poster=card.querySelector("img.poster");
     if(poster)lbVideo.poster=poster.src;
     lbVideo.src=card.getAttribute("data-video")||"";
@@ -795,6 +793,13 @@ button.reel-play{cursor:pointer;background:rgba(11,11,13,.35)}
   lbClose.addEventListener("click",closeVideo);
   lb.addEventListener("click",function(e){if(e.target===lb)closeVideo();});
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&lb.classList.contains("open"))closeVideo();});
+
+  // no download option on any video
+  document.querySelectorAll("video").forEach(function(v){
+    v.setAttribute("controlslist","nodownload noremoteplayback");
+    v.disablePictureInPicture=true;
+    v.addEventListener("contextmenu",function(e){e.preventDefault();});
+  });
 
   // showreel plays inline
   var reel=document.getElementById("reel"),reelVideo=document.getElementById("reelVideo"),reelBtn=document.getElementById("reelBtn");
